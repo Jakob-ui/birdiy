@@ -4,6 +4,24 @@ This project aims to recreate the beautiful air quality monitor from [Birdie Des
 
 This little bird actively monitors your room's CO2 levels and physically drops down when it's time to open a window, while simultaneously sending the exact measurements to your smart home hub.
 
+## AI usage disclosure
+
+I want to be clear about when and how I use AI in my software projects. To achieve this, I use the tags below in every one of them to be transparent.
+
+<p align="center"> <img alt="AI usage: no AI" src="https://img.shields.io/badge/AI%20usage-no%20AI-2ea44f" /> </p> 
+
+<details>
+<summary><b>What does this mean?</b></summary>
+
+| Level | Meaning |
+|---|---|
+| <img alt="AI usage: no AI" src="https://img.shields.io/badge/AI%20usage-no%20AI-2ea44f" /> | Written by me only. |
+| <img alt="AI usage: AI reviewed" src="https://img.shields.io/badge/AI%20usage-AI%20reviewed-0969da" /> | Written by me, AI only reviewed it and suggested changes. |
+| <img alt="AI usage: AI assisted" src="https://img.shields.io/badge/AI%20usage-AI%20assisted-bf8700" /> | I write most of the code and steer. AI answers my questions (docs, code quality) and sometimes writes a snippet or function that I review. |
+| <img alt="AI usage: AI generated" src="https://img.shields.io/badge/AI%20usage-AI%20generated-fb8500" /> | I write the requirements, AI writes the code, I test and review it. |
+| <img alt="AI usage: vibe coded" src="https://img.shields.io/badge/AI%20usage-vibe%20coded-a371f7" /> | Prompt and see what happens. No spec, no line-by-line review. Mostly for playing around with new models. |
+</details>
+
 ## Features
 
 *   **Visual Air Quality Indicator:** The bird automatically drops down when CO2 levels exceed 1000 ppm and returns to its upright position when the air is fresh again.
@@ -36,24 +54,27 @@ This little bird actively monitors your room's CO2 levels and physically drops d
 ## Configuration
 
 The bird's behavior can be tuned by editing a few variables in the source code:
-
 ### Motor position & movement (`lib/stepper/Stepper.cpp`)
-
+ 
 | Variable | Line | Default | Description |
 |---|---|---|---|
-| `motorSpeed` | 8 | `40.0` | Max stepper speed (steps/sec) |
+| `motorSpeed` | 8 | `400.0` | Max stepper speed (steps/sec) |
 | `motorAccel` | 9 | `200.0` | Stepper acceleration (steps/sec²) |
-| `upPosition` | 10 | `1080` | Steps used for the homing move to reach the resting (up) position |
-| `downPosition` | 11 | `1000` | Steps to move to for the "bird dropped" (down) position |
-
-
+| `GEAR_RATIO` | 11 | `17` | All motor steps are multiplied by this, for when you use an additional gearbox |
+| `UP_POSITION` | 13 | `1040` | Steps for the resting (up) position |
+| `DOWN_POSITION` | 15 | `0` | Steps for the "bird dropped" (down) position |
+| `ERROR_POSITION` | 17 | `300` | Steps for the position that shows an error |
+| `HOME_SEARCH_WINDOW` | 19 | `-4076` | Direction and number of steps to search for the button (endstop) while homing |
+ 
+ 
 ### Timing & thresholds (`src/main.cpp`)
-
+ 
 | Variable | Line | Default | Description |
 |---|---|---|---|
 | `publishInterval` | 11 | `120000` (2 min) | How often CO2/temperature data is measured and published to Zigbee |
-| `zigbeeRetryInterval` | 16 | `86400000` (24 h) | How often to retry the Zigbee connection if it's down |
-| `co2Threshold` | 13 | `1000` ppm | CO2 level (in `loop()`, `currentCO2 >= 1000`) above which the bird drops down |
+| `co2Threshold` | 13 | `1000` ppm | CO2 level at or above which the bird drops down |
+| `co2LowThreshold` | 14 | `800` ppm | CO2 level at or below which the bird goes back up |
+| `zigbeeRetryInterval` | 19 | `86400000` (24 h) | How often to retry the Zigbee connection |
 
 ## Software & Installation
 
@@ -62,7 +83,7 @@ This project is built with [PlatformIO](https://platformio.org/).
 1. Install the [PlatformIO extension](https://platformio.org/install/ide?install=vscode) for VS Code.
 2. Clone this repository:
    ```bash
-   https://github.com/Jakob-ui/birdiy.git
+   git clone https://github.com/Jakob-ui/birdiy.git
    ```
 3. Open the folder in VS Code — PlatformIO will automatically download the required libraries listed in `platformio.ini`, including:
    - [`AccelStepper`](https://www.arduino.cc/reference/en/libraries/accelstepper/)
@@ -72,3 +93,7 @@ This project is built with [PlatformIO](https://platformio.org/).
 ## 3D Parts
 
 All files required to build the bird and the housing are available here: [Link to 3D files](https://www.thingiverse.com/thing:7398266)
+
+## License
+
+This project is licensed under the GNU General Public License v3.0. See the [LICENSE](LICENSE) file for details.
